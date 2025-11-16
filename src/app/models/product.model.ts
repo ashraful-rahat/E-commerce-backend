@@ -1,11 +1,15 @@
 import { Document, model, Schema } from 'mongoose';
 import { IProduct } from '../interface/Product.interface';
 
-// Size Schema
+// Size Schema - FIXED: unique: true removed
 const ProductVariantSizeSchema = new Schema(
   {
     size: { type: String, required: [true, 'Size is required'] },
-    sku: { type: String, required: [true, 'SKU is required'], unique: true },
+    sku: {
+      type: String,
+      required: [true, 'SKU is required'],
+      // unique: true removed to avoid duplicate index
+    },
     stock: { type: Number, required: true, min: 0, default: 0 },
     price: { type: Number, min: 0 },
     discountPrice: { type: Number, min: 0 },
@@ -182,16 +186,16 @@ const ProductSchema = new Schema<IProduct & Document>(
   },
 );
 
-// Indexes for better query performance
+// Indexes for better query performance - FIXED: Duplicate index removed
 ProductSchema.index({ slug: 1 });
 ProductSchema.index({ category: 1, subCategory: 1 });
 ProductSchema.index({ gender: 1 });
 ProductSchema.index({ status: 1 });
-ProductSchema.index({ 'variants.sizes.sku': 1 }, { sparse: true });
 ProductSchema.index({ createdAt: -1 });
 ProductSchema.index({ price: 1 });
 ProductSchema.index({ isFeatured: 1 });
 ProductSchema.index({ isFlashSale: 1 });
+// 'variants.sizes.sku': 1 index REMOVED to avoid duplicate
 
 // Virtual for discount percentage
 ProductSchema.virtual('discountPercentage').get(function (this: IProduct) {
